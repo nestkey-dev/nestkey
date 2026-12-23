@@ -1,6 +1,6 @@
 [package]
 name = "nestkey"
-version = "2.13.1"
+version = "2.13.2"
 description = "Nestkey — a local-first credential vault for developers."
 authors = ["Nestkey Project"]
 edition = "2021"

@@ -12,6 +12,8 @@ interface Entry {
   account: string;
 }
 
+let allEntries: Entry[] = [];
+
 async function refresh() {
   try {
     const s = (await invoke("vault_summary")) as Summary;
@@ -20,11 +22,26 @@ async function refresh() {
     if (v) v.textContent = s.version;
     if (r) r.textContent = String(s.records);
 
-    const entries = (await invoke("list_entries")) as Entry[];
-    renderEntries(entries);
+    allEntries = (await invoke("list_entries")) as Entry[];
+    applyFilter();
   } catch (e) {
     console.error(e);
   }
+}
+
+function applyFilter() {
+  const q = (document.querySelector<HTMLInputElement>("#search")?.value ?? "")
+    .trim()
+    .toLowerCase();
+  const rows = q
+    ? allEntries.filter(
+        (e) =>
+          e.service.toLowerCase().includes(q) ||
+          e.environment.toLowerCase().includes(q) ||
+          e.account.toLowerCase().includes(q),
+      )
+    : allEntries;
+  renderEntries(rows);
 }
 
 function renderEntries(entries: Entry[]) {
@@ -45,4 +62,5 @@ function renderEntries(entries: Entry[]) {
 window.addEventListener("DOMContentLoaded", () => {
   refresh();
   document.querySelector("#refresh")?.addEventListener("click", refresh);
+  document.querySelector("#search")?.addEventListener("input", applyFilter);
 });

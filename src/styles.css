@@ -134,3 +134,13 @@ table.vault thead th {
 table.vault tbody tr:hover {
   background: rgba(128, 128, 128, 0.08);
 }
+
+input#search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
