@@ -114,3 +114,23 @@ button {
     background-color: #0f0f0f69;
   }
 }
+
+table.vault {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+table.vault th,
+table.vault td {
+  text-align: left;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+table.vault thead th {
+  font-weight: 600;
+  opacity: 0.7;
+}
+table.vault tbody tr:hover {
+  background: rgba(128, 128, 128, 0.08);
+}

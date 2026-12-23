@@ -101,6 +101,11 @@ fn check_for_update(app: tauri::AppHandle) {
     });
 }
 
+#[tauri::command]
+fn list_entries() -> Vec<vault::Entry> {
+    vault::list_entries()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
@@ -114,7 +119,7 @@ pub fn run() {
         ));
 
     builder
-        .invoke_handler(tauri::generate_handler![vault_summary])
+        .invoke_handler(tauri::generate_handler![vault_summary, list_entries])
         .setup(|app| {
             match vault::ensure_vault() {
                 Ok(n) => log_updater(&format!("vault ready ({n} records)")),

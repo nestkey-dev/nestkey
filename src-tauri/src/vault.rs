@@ -161,3 +161,36 @@ pub fn record_count() -> usize {
         .and_then(|c| c.query_row("SELECT COUNT(*) FROM credentials", [], |r| r.get(0)))
         .unwrap_or(0)
 }
+
+/// A vault entry WITHOUT its secret — safe to show in the browse view.
+#[derive(serde::Serialize)]
+pub struct Entry {
+    pub id: i64,
+    pub service: String,
+    pub environment: String,
+    pub account: String,
+}
+
+/// List all entries (no secrets), ordered for display.
+pub fn list_entries() -> Vec<Entry> {
+    let conn = match Connection::open(db_path()) {
+        Ok(c) => c,
+        Err(_) => return Vec::new(),
+    };
+    let mut out = Vec::new();
+    if let Ok(mut stmt) = conn.prepare(
+        "SELECT id, service, environment, account FROM credentials ORDER BY service, environment, account",
+    ) {
+        if let Ok(rows) = stmt.query_map([], |r| {
+            Ok(Entry {
+                id: r.get(0)?,
+                service: r.get(1)?,
+                environment: r.get(2)?,
+                account: r.get(3)?,
+            })
+        }) {
+            out.extend(rows.flatten());
+        }
+    }
+    out
+}
