@@ -106,6 +106,11 @@ fn list_entries() -> Vec<vault::Entry> {
     vault::list_entries()
 }
 
+#[tauri::command]
+fn reveal_secret(id: i64) -> Option<String> {
+    vault::reveal_secret(id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
@@ -119,7 +124,7 @@ pub fn run() {
         ));
 
     builder
-        .invoke_handler(tauri::generate_handler![vault_summary, list_entries])
+        .invoke_handler(tauri::generate_handler![vault_summary, list_entries, reveal_secret])
         .setup(|app| {
             match vault::ensure_vault() {
                 Ok(n) => log_updater(&format!("vault ready ({n} records)")),

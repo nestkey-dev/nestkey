@@ -194,3 +194,20 @@ pub fn list_entries() -> Vec<Entry> {
     }
     out
 }
+
+fn unseal(sealed: &str, key: &[u8]) -> Option<String> {
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(sealed).ok()?;
+    String::from_utf8(xcipher(&bytes, key)).ok()
+}
+
+/// Decrypt and return one entry's secret, using the vault key held on this machine.
+/// Only code running inside Nestkey (with the key and the app's data dir) can do this.
+pub fn reveal_secret(id: i64) -> Option<String> {
+    let key = load_or_create_key();
+    let conn = Connection::open(db_path()).ok()?;
+    let sealed: String = conn
+        .query_row("SELECT secret_sealed FROM credentials WHERE id = ?1", [id], |r| r.get(0))
+        .ok()?;
+    unseal(&sealed, &key)
+}

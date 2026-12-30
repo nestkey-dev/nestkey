@@ -55,6 +55,26 @@ function renderEntries(entries: Entry[]) {
       td.textContent = cell;
       tr.appendChild(td);
     }
+    const secretTd = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.textContent = "Reveal";
+    btn.className = "reveal";
+    btn.addEventListener("click", async () => {
+      if (btn.dataset.shown === "1") {
+        btn.textContent = "Reveal";
+        btn.dataset.shown = "0";
+        return;
+      }
+      try {
+        const secret = (await invoke("reveal_secret", { id: e.id })) as string | null;
+        btn.textContent = secret ?? "(unavailable)";
+        btn.dataset.shown = "1";
+      } catch (err) {
+        console.error(err);
+      }
+    });
+    secretTd.appendChild(btn);
+    tr.appendChild(secretTd);
     tbody.appendChild(tr);
   }
 }
