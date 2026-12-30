@@ -83,4 +83,12 @@ window.addEventListener("DOMContentLoaded", () => {
   refresh();
   document.querySelector("#refresh")?.addEventListener("click", refresh);
   document.querySelector("#search")?.addEventListener("input", applyFilter);
+
+  const chk = document.querySelector<HTMLInputElement>("#chk-update");
+  if (chk) {
+    invoke("get_update_check").then((v) => (chk.checked = v as boolean)).catch(() => {});
+    chk.addEventListener("change", () => {
+      invoke("set_update_check", { enabled: chk.checked }).catch((e) => console.error(e));
+    });
+  }
 });

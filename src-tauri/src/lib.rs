@@ -111,6 +111,21 @@ fn reveal_secret(id: i64) -> Option<String> {
     vault::reveal_secret(id)
 }
 
+#[tauri::command]
+fn get_update_check() -> bool {
+    load_updater_config().check_enabled
+}
+
+#[tauri::command]
+fn set_update_check(enabled: bool) {
+    let mut cfg = load_updater_config();
+    cfg.check_enabled = enabled;
+    let _ = fs::create_dir_all(vault::data_dir());
+    if let Ok(json) = serde_json::to_string_pretty(&cfg) {
+        let _ = fs::write(updater_config_path(), json);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
@@ -124,7 +139,7 @@ pub fn run() {
         ));
 
     builder
-        .invoke_handler(tauri::generate_handler![vault_summary, list_entries, reveal_secret])
+        .invoke_handler(tauri::generate_handler![vault_summary, list_entries, reveal_secret, get_update_check, set_update_check])
         .setup(|app| {
             match vault::ensure_vault() {
                 Ok(n) => log_updater(&format!("vault ready ({n} records)")),
